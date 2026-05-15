@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protección de Personas — Área de Violencia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:14px;background:#f4f6f9;color:#1a1a2e}
+.topbar{background:#1F3864;color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-wrap:wrap;gap:4px}
+.topbar h1{font-size:15px;font-weight:600}
+.nav-links{display:flex;gap:4px}
+.nav-btn{background:none;border:none;color:#b8c8e8;cursor:pointer;padding:8px 12px;border-radius:6px;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,.15);color:#fff}
+.section{display:none;padding:20px}
+.section.active{display:block}
+.card{background:#fff;border:1px solid #e0e6ef;border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:700;color:#1F3864;margin-bottom:12px}
+.date-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date-nav button{background:#fff;border:1px solid #d0d8e8;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:13px;color:#1F3864}
+.date-nav button:hover{background:#e8eef8}
+.date-label{font-size:15px;font-weight:700;color:#1F3864;min-width:240px;text-align:center}
+.blocked-banner{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 16px;color:#856404;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f0f4fa;color:#2F5496;font-weight:700;padding:9px 10px;text-align:left;border-bottom:2px solid #d0d8e8}
+td{padding:8px 10px;border-bottom:1px solid #eef0f5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8faff}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.b-pendiente{background:#fff3cd;color:#7d5a00}
+.b-enproceso{background:#d0e8fb;color:#0c447c}
+.b-hecho{background:#d4edda;color:#155724}
+.b-enviado{background:#e8e4fb;color:#3C3489}
+.b-sin{background:#f0f0f0;color:#555}
+.b-fijada{background:#d4edda;color:#155724}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:#fff;border:1px solid #e0e6ef;border-radius:8px;padding:12px 14px;text-align:center}
+.stat-num{font-size:24px;font-weight:700;color:#1F3864}
+.stat-lbl{font-size:11px;color:#7a8aaa;margin-top:2px}
+.aud-counter{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#f0f4fa;border-radius:8px;margin-bottom:14px;flex-wrap:wrap}
+.aud-bar{flex:1;min-width:80px;height:10px;background:#e0e6ef;border-radius:10px;overflow:hidden}
+.aud-fill{height:100%;border-radius:10px;transition:width .3s}
+.aud-ok .aud-fill{background:#2ecc71}
+.aud-warn .aud-fill{background:#f39c12}
+.aud-full .aud-fill{background:#e74c3c}
+.aud-text{font-size:13px;font-weight:700;min-width:60px;text-align:right}
+.lleno-alert{background:#f8d7da;border:1px solid #f5c6cb;border-radius:8px;padding:12px 16px;color:#721c24;font-weight:700;font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;width:520px;max-width:96vw;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:700;color:#1F3864;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:#5a6a8a;font-weight:600}
+.form-group input,.form-group select{border:1px solid #c8d4e8;border-radius:6px;padding:7px 10px;font-size:13px;color:#1a1a2e;background:#fff}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#2F5496}
+.form-group.full{grid-column:1/-1}
+.btn{padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;border:none}
+.btn-primary{background:#2F5496;color:#fff}
+.btn-primary:hover{background:#1F3864}
+.btn-secondary{background:#fff;color:#2F5496;border:1px solid #2F5496}
+.btn-secondary:hover{background:#e8eef8}
+.btn-danger{background:#fff;color:#c0392b;border:1px solid #c0392b;font-size:12px;padding:4px 10px}
+.btn-danger:hover{background:#fdecea}
+.btn-sm{padding:4px 10px;font-size:12px}
+.blocked-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.blocked-tag{background:#fff3cd;border:1px solid #ffc107;border-radius:20px;padding:4px 12px;font-size:12px;color:#7d5a00;display:flex;align-items:center;gap:6px}
+.blocked-tag button{background:none;border:none;cursor:pointer;color:#c0392b;font-size:14px;line-height:1}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #c8d4e8;border-top-color:#2F5496;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sync-bar{background:#e8f4fd;border:1px solid #b0d4f0;border-radius:6px;padding:6px 14px;font-size:12px;color:#0c447c;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sync-bar.error{background:#fdecea;border-color:#f5c6cb;color:#721c24}
+.sync-bar.ok{background:#d4edda;border-color:#c3e6cb;color:#155724}
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .date-label{min-width:160px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>⚖ Área de Violencia — Protección de Personas</h1>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showSection('registro')">Registro diario</button>
+    <button class="nav-btn" onclick="showSection('audiencias')">Audiencias art. 33</button>
+    <button class="nav-btn" onclick="showSection('historial')">Historial</button>
+    <button class="nav-btn" onclick="showSection('config')">Configuración</button>
+  </div>
+</div>
+
+<!-- REGISTRO -->
+<div id="sec-registro" class="section active">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div class="date-nav">
+        <button onclick="changeDay(-1)">&#8592;</button>
+        <span class="date-label" id="reg-date-label"></span>
+        <button onclick="changeDay(1)">&#8594;</button>
+        <button onclick="goToday()" style="font-size:11px;padding:5px 10px">Hoy</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-secondary btn-sm" onclick="loadData()">&#8635; Actualizar</button>
+        <button class="btn btn-primary" onclick="openModalExpediente()">+ Nuevo expediente</button>
+      </div>
+    </div>
+    <div id="sync-bar-reg" class="sync-bar" style="display:none"></div>
+    <div id="blocked-banner-reg" class="blocked-banner" style="display:none"></div>
+    <div class="stats-row" id="reg-stats"></div>
+    <div id="reg-table-wrap"></div>
+  </div>
+</div>
+
+<!-- AUDIENCIAS -->
+<div id="sec-audiencias" class="section">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div class="date-nav">
+        <button onclick="changeAudDay(-1)">&#8592;</button>
+        <span class="date-label" id="aud-date-label"></span>
+        <button onclick="changeAudDay(1)">&#8594;</button>
+        <button onclick="audGoToday()" style="font-size:11px;padding:5px 10px">Hoy</button>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="loadData()">&#8635; Actualizar</button>
+    </div>
+    <div id="sync-bar-aud" class="sync-bar" style="display:none"></div>
+    <div id="blocked-banner-aud" class="blocked-banner" style="display:none"></div>
+    <div id="aud-counter-wrap"></div>
+    <div id="aud-table-wrap"></div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div id="sec-historial" class="section">
+  <div class="card">
+    <div class="card-title">Todos los expedientes</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <input type="text" id="hist-buscar" placeholder="Buscar por expediente, juzgado, asignado..." style="flex:1;min-width:180px;border:1px solid #c8d4e8;border-radius:6px;padding:7px 10px;font-size:13px" oninput="renderHistorial()">
+      <select id="hist-estado" onchange="renderHistorial()" style="border:1px solid #c8d4e8;border-radius:6px;padding:7px 10px;font-size:13px">
+        <option value="">Todos los estados</option>
+        <option>Pendiente</option>
+        <option>En proceso</option>
+        <option>Hecho</option>
+        <option>Enviado</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="loadData()">&#8635; Actualizar</button>
+    </div>
+    <div id="hist-table-wrap"></div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div id="sec-config" class="section">
+  <div class="card">
+    <div class="card-title">Días bloqueados (feriados judiciales / feria)</div>
+    <p style="font-size:13px;color:#5a6a8a;margin-bottom:12px">En estos días no se pueden registrar expedientes ni fijar audiencias.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="date" id="block-date-input" style="border:1px solid #c8d4e8;border-radius:6px;padding:7px 10px;font-size:13px">
+      <input type="text" id="block-reason" placeholder="Motivo (ej: Feriado 25 de mayo)" style="border:1px solid #c8d4e8;border-radius:6px;padding:7px 10px;font-size:13px;min-width:200px">
+      <button class="btn btn-primary" onclick="addBlockedDay()">Bloquear día</button>
+    </div>
+    <div class="blocked-list" id="blocked-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Cupo máximo de audiencias por día</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <input type="number" id="max-aud-input" min="1" max="20" value="5" style="width:70px;border:1px solid #c8d4e8;border-radius:6px;padding:7px 10px;font-size:14px;font-weight:700">
+      <span style="font-size:13px;color:#5a6a8a">audiencias por día (por defecto: 5)</span>
+      <button class="btn btn-primary btn-sm" onclick="saveMaxAud()">Guardar</button>
+    </div>
+    <p style="font-size:12px;color:#7a8aaa;margin-top:8px">Cuando se llegue a este número aparece la alerta LLENO, pero cualquier miembro puede fijar igual por urgencia.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Exportar datos</div>
+    <button class="btn btn-secondary" onclick="exportCSV()">Descargar todos los expedientes (CSV)</button>
+  </div>
+</div>
+
+<!-- MODAL EXPEDIENTE -->
+<div class="modal-overlay" id="modal-exp">
+  <div class="modal">
+    <h3 id="modal-exp-title">Nuevo expediente</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Nº de expediente *</label><input type="text" id="exp-nro" placeholder="Ej: 2025-001234"></div>
+      <div class="form-group"><label>Juzgado *</label><input type="text" id="exp-juzgado" placeholder="Ej: Juzgado Civil Nº 3"></div>
+      <div class="form-group"><label>Asignado a *</label><input type="text" id="exp-asignado" placeholder="Nombre del profesional"></div>
+      <div class="form-group"><label>Fecha de ingreso</label><input type="date" id="exp-fecha"></div>
+      <div class="form-group"><label>Estado</label>
+        <select id="exp-estado"><option>Pendiente</option><option>En proceso</option><option>Hecho</option><option>Enviado</option></select>
+      </div>
+      <div class="form-group full"><label>Observaciones</label><input type="text" id="exp-obs" placeholder="Nota breve opcional"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-exp')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-exp" onclick="guardarExpediente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <h3>Editar expediente</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Nº de expediente</label><input type="text" id="edit-nro"></div>
+      <div class="form-group"><label>Juzgado</label><input type="text" id="edit-juzgado"></div>
+      <div class="form-group"><label>Asignado a</label><input type="text" id="edit-asignado"></div>
+      <div class="form-group"><label>Fecha de ingreso</label><input type="date" id="edit-fecha"></div>
+      <div class="form-group"><label>Estado</label>
+        <select id="edit-estado"><option>Pendiente</option><option>En proceso</option><option>Hecho</option><option>Enviado</option></select>
+      </div>
+      <div class="form-group full"><label>Observaciones</label><input type="text" id="edit-obs"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-edit" onclick="guardarEdicion()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AUDIENCIA -->
+<div class="modal-overlay" id="modal-aud">
+  <div class="modal">
+    <h3>Fijar audiencia art. 33</h3>
+    <div id="lleno-modal-warn" style="display:none" class="lleno-alert">
+      &#9888; Este día ya tiene <span id="lleno-count"></span> audiencias (límite: <span id="lleno-max"></span>). Podés fijar igual por urgencia.
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nº de expediente *</label><input type="text" id="aud-nro" placeholder="Ej: 2025-001234"></div>
+      <div class="form-group"><label>Fecha de audiencia *</label><input type="date" id="aud-fecha-aud"></div>
+      <div class="form-group"><label>Hora</label><input type="time" id="aud-hora"></div>
+      <div class="form-group"><label>Sala de Zoom</label><input type="text" id="aud-sala" placeholder="Ej: Sala 2 / Link Zoom"></div>
+      <div class="form-group full"><label>Observaciones</label><input type="text" id="aud-obs" placeholder="Notas adicionales"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-aud')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-aud" onclick="guardarAudiencia()">Fijar audiencia</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzecpFkBIjUmu6XtE0v6n8Xq_UwFX3xlINNP988a_btCO1X5sMwqV_u09kUE2nI4lA/exec';
+
+let expedientes = [];
+let audiencias = [];
+let blockedDays = JSON.parse(localStorage.getItem('pp_blocked') || '[]');
+let maxAud = parseInt(localStorage.getItem('pp_maxaud') || '5');
+let currentRegDate = todayStr();
+let currentAudDate = todayStr();
+let editingId = null;
+let loading = false;
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function formatDateLabel(d) {
+  const [y,m,day] = d.split('-');
+  const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dt = new Date(y, m-1, day);
+  return `${dias[dt.getDay()]} ${parseInt(day)} de ${meses[parseInt(m)-1]} de ${y}`;
+}
+
+function isBlocked(d) { return blockedDays.find(b => b.date === d); }
+
+function offsetDate(d, n) {
+  const dt = new Date(d + 'T12:00:00');
+  dt.setDate(dt.getDate() + n);
+  return dt.toISOString().split('T')[0];
+}
+
+function setSyncBar(id, state, msg) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!msg) { el.style.display='none'; return; }
+  el.className = 'sync-bar' + (state ? ' '+state : '');
+  el.style.display = 'flex';
+  el.innerHTML = (state==='loading' ? '<span class="spinner"></span>' : '') + msg;
+}
+
+async function apiGet() {
+  const res = await fetch(API + '?action=getAll');
+  const json = await res.json();
+  return json.data || [];
+}
+
+async function apiPost(payload) {
+  await fetch(API, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
+async function loadData() {
+  setSyncBar('sync-bar-reg', 'loading', 'Cargando datos...');
+  setSyncBar('sync-bar-aud', 'loading', 'Cargando datos...');
+  try {
+    const rows = await apiGet();
+    expedientes = rows.filter(r => r.tipo === 'exp').map(r => ({
+      id: r.id, tipo: r.tipo, nro: r.nro, juzgado: r.juzgado,
+      asignado: r.asignado, fecha: r.fecha, estado: r.estado, obs: r.obs
+    }));
+    audiencias = rows.filter(r => r.tipo === 'aud').map(r => ({
+      id: r.id, tipo: r.tipo, expId: r.juzgado, nro: r.nro,
+      fechaAud: r.fecha, hora: r.asignado, sala: r.estado, obs: r.obs
+    }));
+    setSyncBar('sync-bar-reg', 'ok', 'Datos actualizados correctamente.');
+    setSyncBar('sync-bar-aud', 'ok', 'Datos actualizados correctamente.');
+    setTimeout(() => { setSyncBar('sync-bar-reg','',''); setSyncBar('sync-bar-aud','',''); }, 2500);
+    renderRegistro(); renderAudiencias(); renderHistorial();
+  } catch(e) {
+    setSyncBar('sync-bar-reg', 'error', 'Error al conectar con la base de datos. Verificá tu conexión.');
+    setSyncBar('sync-bar-aud', 'error', 'Error al conectar con la base de datos. Verificá tu conexión.');
+  }
+}
+
+// ---- SECTIONS ----
+function showSection(s) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('sec-' + s).classList.add('active');
+  const idx = ['registro','audiencias','historial','config'].indexOf(s);
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if(s==='config') renderConfig();
+}
+
+// ---- REGISTRO ----
+function changeDay(n) { currentRegDate = offsetDate(currentRegDate, n); renderRegistro(); }
+function goToday() { currentRegDate = todayStr(); renderRegistro(); }
+
+function renderRegistro() {
+  document.getElementById('reg-date-label').textContent = formatDateLabel(currentRegDate);
+  const blocked = isBlocked(currentRegDate);
+  const banner = document.getElementById('blocked-banner-reg');
+  if(blocked) {
+    banner.style.display='flex';
+    banner.textContent = '⛔ Día bloqueado' + (blocked.reason ? ' — ' + blocked.reason : '') + '. No se pueden cargar expedientes.';
+  } else { banner.style.display='none'; }
+
+  const del_dia = expedientes.filter(e => e.fecha === currentRegDate);
+  const counts = {'Pendiente':0,'En proceso':0,'Hecho':0,'Enviado':0};
+  del_dia.forEach(e => { if(counts[e.estado]!==undefined) counts[e.estado]++; });
+
+  document.getElementById('reg-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${del_dia.length}</div><div class="stat-lbl">Total del día</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#7d5a00">${counts['Pendiente']}</div><div class="stat-lbl">Pendiente</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#0c447c">${counts['En proceso']}</div><div class="stat-lbl">En proceso</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#155724">${counts['Hecho']+counts['Enviado']}</div><div class="stat-lbl">Resueltos</div></div>
+  `;
+
+  const wrap = document.getElementById('reg-table-wrap');
+  if(del_dia.length === 0) {
+    wrap.innerHTML = '<div style="text-align:center;padding:30px;color:#7a8aaa;font-size:13px">No hay expedientes cargados para este día.<br><span style="font-size:12px">Usá "+ Nuevo expediente" para agregar.</span></div>';
+    return;
+  }
+  wrap.innerHTML = `<div style="overflow-x:auto"><table>
+    <thead><tr><th>Nº Expediente</th><th>Juzgado</th><th>Asignado a</th><th>Estado</th><th>Audiencia art. 33</th><th>Observaciones</th><th></th></tr></thead>
+    <tbody>${del_dia.map(e => {
+      const aud = audiencias.find(a => a.expId === e.id);
+      let audBadge = !aud
+        ? `<span class="badge b-sin">Sin fijar</span> <button class="btn btn-sm btn-secondary" onclick="openModalAudiencia('${e.id}')">Fijar</button>`
+        : `<span class="badge b-fijada">Fijada</span> <span style="font-size:11px;color:#5a6a8a">${aud.fechaAud} ${aud.hora||''}<br>${aud.sala||''}</span>`;
+      const bc = 'b-' + e.estado.replace(' ','').toLowerCase();
+      return `<tr>
+        <td style="font-weight:700">${e.nro}</td>
+        <td>${e.juzgado}</td>
+        <td>${e.asignado}</td>
+        <td><span class="badge ${bc}">${e.estado}</span></td>
+        <td>${audBadge}</td>
+        <td style="color:#7a8aaa;font-size:12px">${e.obs||'—'}</td>
+        <td style="white-space:nowrap;display:flex;gap:4px">
+          <button class="btn btn-sm btn-secondary" onclick="openEdit('${e.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarExp('${e.id}')">✕</button>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function openModalExpediente() {
+  if(isBlocked(currentRegDate)) { alert('Este día está bloqueado. No se pueden cargar expedientes.'); return; }
+  document.getElementById('exp-nro').value='';
+  document.getElementById('exp-juzgado').value='';
+  document.getElementById('exp-asignado').value='';
+  document.getElementById('exp-fecha').value=currentRegDate;
+  document.getElementById('exp-estado').value='Pendiente';
+  document.getElementById('exp-obs').value='';
+  document.getElementById('modal-exp-title').textContent='Nuevo expediente — '+formatDateLabel(currentRegDate);
+  openModal('modal-exp');
+}
+
+async function guardarExpediente() {
+  const nro=document.getElementById('exp-nro').value.trim();
+  const juzgado=document.getElementById('exp-juzgado').value.trim();
+  const asignado=document.getElementById('exp-asignado').value.trim();
+  if(!nro||!juzgado||!asignado){alert('Completá nº de expediente, juzgado y asignado.');return;}
+  const btn=document.getElementById('btn-guardar-exp');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const row = {
+    id: Date.now().toString(), tipo:'exp', nro, juzgado, asignado,
+    fecha: document.getElementById('exp-fecha').value || currentRegDate,
+    estado: document.getElementById('exp-estado').value,
+    obs: document.getElementById('exp-obs').value.trim(),
+    fechaAud:'', hora:'', sala:''
+  };
+  try {
+    await apiPost({action:'insert', row});
+    expedientes.push({id:row.id,tipo:'exp',nro,juzgado,asignado,fecha:row.fecha,estado:row.estado,obs:row.obs});
+    closeModal('modal-exp'); renderRegistro(); renderHistorial();
+  } catch(e){ alert('Error al guardar. Intentá de nuevo.'); }
+  btn.disabled=false; btn.textContent='Guardar';
+}
+
+function openEdit(id) {
+  editingId=id;
+  const e=expedientes.find(x=>x.id===id);
+  document.getElementById('edit-nro').value=e.nro;
+  document.getElementById('edit-juzgado').value=e.juzgado;
+  document.getElementById('edit-asignado').value=e.asignado;
+  document.getElementById('edit-fecha').value=e.fecha;
+  document.getElementById('edit-estado').value=e.estado;
+  document.getElementById('edit-obs').value=e.obs||'';
+  openModal('modal-edit');
+}
+
+async function guardarEdicion() {
+  const btn=document.getElementById('btn-guardar-edit');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const i=expedientes.findIndex(x=>x.id===editingId);
+  const updated={...expedientes[i],
+    nro:document.getElementById('edit-nro').value.trim(),
+    juzgado:document.getElementById('edit-juzgado').value.trim(),
+    asignado:document.getElementById('edit-asignado').value.trim(),
+    fecha:document.getElementById('edit-fecha').value,
+    estado:document.getElementById('edit-estado').value,
+    obs:document.getElementById('edit-obs').value.trim()
+  };
+  const row={id:updated.id,tipo:'exp',nro:updated.nro,juzgado:updated.juzgado,asignado:updated.asignado,fecha:updated.fecha,estado:updated.estado,obs:updated.obs,fechaAud:'',hora:'',sala:''};
+  try {
+    await apiPost({action:'update', id:editingId, row});
+    expedientes[i]=updated;
+    closeModal('modal-edit'); renderRegistro(); renderHistorial();
+  } catch(e){ alert('Error al guardar.'); }
+  btn.disabled=false; btn.textContent='Guardar cambios';
+}
+
+async function eliminarExp(id) {
+  if(!confirm('¿Eliminar este expediente?')) return;
+  try {
+    await apiPost({action:'delete', id});
+    expedientes=expedientes.filter(e=>e.id!==id);
+    const aud=audiencias.find(a=>a.expId===id);
+    if(aud){ await apiPost({action:'delete',id:aud.id}); audiencias=audiencias.filter(a=>a.expId!==id); }
+    renderRegistro(); renderHistorial();
+  } catch(e){ alert('Error al eliminar.'); }
+}
+
+// ---- AUDIENCIAS ----
+function changeAudDay(n){ currentAudDate=offsetDate(currentAudDate,n); renderAudiencias(); }
+function audGoToday(){ currentAudDate=todayStr(); renderAudiencias(); }
+
+function renderAudiencias() {
+  document.getElementById('aud-date-label').textContent=formatDateLabel(currentAudDate);
+  const blocked=isBlocked(currentAudDate);
+  const banner=document.getElementById('blocked-banner-aud');
+  if(blocked){ banner.style.display='flex'; banner.textContent='⛔ Día bloqueado'+(blocked.reason?' — '+blocked.reason:'')+'.'; }
+  else { banner.style.display='none'; }
+
+  const delDia=audiencias.filter(a=>a.fechaAud===currentAudDate);
+  const count=delDia.length;
+  const pct=Math.min(Math.round(count/maxAud*100),100);
+  const cls=count<maxAud?'aud-ok':count===maxAud?'aud-warn':'aud-full';
+  const lleno=count>=maxAud?`<div class="lleno-alert">⚠ LLENO — Se alcanzó el límite de ${maxAud} audiencias para este día. Podés agregar igual por urgencia.</div>`:'';
+  document.getElementById('aud-counter-wrap').innerHTML=lleno+`
+    <div class="aud-counter ${cls}">
+      <span style="font-size:13px;color:#5a6a8a">Audiencias fijadas:</span>
+      <div class="aud-bar"><div class="aud-fill" style="width:${pct}%"></div></div>
+      <span class="aud-text" style="color:${count>=maxAud?'#e74c3c':'#1F3864'}">${count} / ${maxAud}</span>
+      ${!blocked?`<button class="btn btn-primary btn-sm" onclick="openModalAudienciaDirect()">+ Fijar audiencia</button>`:''}
+    </div>`;
+
+  const tWrap=document.getElementById('aud-table-wrap');
+  if(delDia.length===0){ tWrap.innerHTML='<div style="text-align:center;padding:24px;color:#7a8aaa;font-size:13px">No hay audiencias fijadas para este día.</div>'; return; }
+  tWrap.innerHTML=`<div style="overflow-x:auto"><table>
+    <thead><tr><th>Nº Expediente</th><th>Hora</th><th>Sala Zoom</th><th>Observaciones</th><th></th></tr></thead>
+    <tbody>${delDia.sort((a,b)=>(a.hora||'').localeCompare(b.hora||'')).map(a=>`
+      <tr>
+        <td style="font-weight:700">${a.nro}</td>
+        <td>${a.hora||'—'}</td>
+        <td>${a.sala||'—'}</td>
+        <td style="color:#7a8aaa;font-size:12px">${a.obs||'—'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="eliminarAud('${a.id}')">✕</button></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function checkLlenoModal(d) {
+  const count=audiencias.filter(a=>a.fechaAud===d).length;
+  const warn=document.getElementById('lleno-modal-warn');
+  if(count>=maxAud){ document.getElementById('lleno-count').textContent=count; document.getElementById('lleno-max').textContent=maxAud; warn.style.display='flex'; }
+  else { warn.style.display='none'; }
+}
+
+function openModalAudiencia(expId) {
+  const e=expedientes.find(x=>x.id===expId);
+  document.getElementById('aud-nro').value=e?e.nro:'';
+  document.getElementById('aud-nro').dataset.expId=expId;
+  document.getElementById('aud-fecha-aud').value=currentRegDate;
+  document.getElementById('aud-hora').value='';
+  document.getElementById('aud-sala').value='';
+  document.getElementById('aud-obs').value='';
+  checkLlenoModal(currentRegDate);
+  openModal('modal-aud');
+}
+
+function openModalAudienciaDirect() {
+  if(isBlocked(currentAudDate)){alert('Este día está bloqueado.');return;}
+  document.getElementById('aud-nro').value='';
+  document.getElementById('aud-nro').dataset.expId='';
+  document.getElementById('aud-fecha-aud').value=currentAudDate;
+  document.getElementById('aud-hora').value='';
+  document.getElementById('aud-sala').value='';
+  document.getElementById('aud-obs').value='';
+  checkLlenoModal(currentAudDate);
+  openModal('modal-aud');
+}
+
+document.getElementById('aud-fecha-aud').addEventListener('change',function(){ checkLlenoModal(this.value); });
+
+async function guardarAudiencia() {
+  const nro=document.getElementById('aud-nro').value.trim();
+  const fechaAud=document.getElementById('aud-fecha-aud').value;
+  if(!nro||!fechaAud){alert('Completá el nº de expediente y la fecha.');return;}
+  if(isBlocked(fechaAud)){alert('Ese día está bloqueado. No se pueden fijar audiencias.');return;}
+  const btn=document.getElementById('btn-guardar-aud');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const expId=document.getElementById('aud-nro').dataset.expId||'';
+  const row={
+    id:Date.now().toString(), tipo:'aud', nro,
+    juzgado:expId, asignado:document.getElementById('aud-hora').value,
+    fecha:fechaAud, estado:document.getElementById('aud-sala').value.trim(),
+    obs:document.getElementById('aud-obs').value.trim(),
+    fechaAud, hora:document.getElementById('aud-hora').value, sala:document.getElementById('aud-sala').value.trim()
+  };
+  try {
+    await apiPost({action:'insert',row});
+    audiencias.push({id:row.id,tipo:'aud',expId,nro,fechaAud,hora:row.asignado,sala:row.estado,obs:row.obs});
+    closeModal('modal-aud'); renderAudiencias(); renderRegistro();
+  } catch(e){ alert('Error al guardar.'); }
+  btn.disabled=false; btn.textContent='Fijar audiencia';
+}
+
+async function eliminarAud(id) {
+  if(!confirm('¿Eliminar esta audiencia?')) return;
+  try {
+    await apiPost({action:'delete',id});
+    audiencias=audiencias.filter(a=>a.id!==id);
+    renderAudiencias(); renderRegistro();
+  } catch(e){ alert('Error al eliminar.'); }
+}
+
+// ---- HISTORIAL ----
+function renderHistorial() {
+  const buscar=(document.getElementById('hist-buscar')||{value:''}).value.toLowerCase();
+  const estado=(document.getElementById('hist-estado')||{value:''}).value;
+  let list=[...expedientes].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(buscar) list=list.filter(e=>e.nro.toLowerCase().includes(buscar)||e.juzgado.toLowerCase().includes(buscar)||e.asignado.toLowerCase().includes(buscar));
+  if(estado) list=list.filter(e=>e.estado===estado);
+  const wrap=document.getElementById('hist-table-wrap');
+  if(!wrap) return;
+  if(list.length===0){wrap.innerHTML='<div style="text-align:center;padding:24px;color:#7a8aaa">No hay expedientes.</div>';return;}
+  wrap.innerHTML=`<div style="overflow-x:auto"><table>
+    <thead><tr><th>Nº Expediente</th><th>Juzgado</th><th>Asignado a</th><th>Fecha ingreso</th><th>Estado</th><th>Audiencia</th><th>Obs.</th></tr></thead>
+    <tbody>${list.map(e=>{
+      const bc='b-'+e.estado.replace(' ','').toLowerCase();
+      const aud=audiencias.find(a=>a.expId===e.id);
+      const audTxt=aud?`${aud.fechaAud} ${aud.hora||''} ${aud.sala||''}`:'—';
+      return `<tr>
+        <td style="font-weight:700">${e.nro}</td>
+        <td>${e.juzgado}</td>
+        <td>${e.asignado}</td>
+        <td>${e.fecha}</td>
+        <td><span class="badge ${bc}">${e.estado}</span></td>
+        <td style="font-size:12px;color:#5a6a8a">${audTxt}</td>
+        <td style="font-size:12px;color:#7a8aaa">${e.obs||'—'}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+// ---- CONFIG ----
+function renderConfig() {
+  document.getElementById('max-aud-input').value=maxAud;
+  const list=document.getElementById('blocked-list');
+  if(blockedDays.length===0){list.innerHTML='<span style="font-size:13px;color:#7a8aaa">No hay días bloqueados.</span>';return;}
+  list.innerHTML=blockedDays.sort((a,b)=>a.date.localeCompare(b.date)).map(b=>`
+    <div class="blocked-tag">${b.date}${b.reason?' — '+b.reason:''}
+      <button onclick="unblockDay('${b.date}')" title="Quitar">✕</button>
+    </div>`).join('');
+}
+
+function addBlockedDay() {
+  const d=document.getElementById('block-date-input').value;
+  const r=document.getElementById('block-reason').value.trim();
+  if(!d){alert('Seleccioná una fecha.');return;}
+  if(blockedDays.find(b=>b.date===d)){alert('Ese día ya está bloqueado.');return;}
+  blockedDays.push({date:d,reason:r});
+  localStorage.setItem('pp_blocked',JSON.stringify(blockedDays));
+  document.getElementById('block-date-input').value='';
+  document.getElementById('block-reason').value='';
+  renderConfig();
+}
+
+function unblockDay(d) {
+  blockedDays=blockedDays.filter(b=>b.date!==d);
+  localStorage.setItem('pp_blocked',JSON.stringify(blockedDays));
+  renderConfig();
+}
+
+function saveMaxAud() {
+  const v=parseInt(document.getElementById('max-aud-input').value);
+  if(!v||v<1){alert('Ingresá un número válido.');return;}
+  maxAud=v; localStorage.setItem('pp_maxaud',maxAud);
+  alert('Guardado. Límite actualizado a '+maxAud+' audiencias por día.');
+}
+
+function exportCSV() {
+  const rows=[['Nº Expediente','Juzgado','Asignado a','Fecha ingreso','Estado','Observaciones','Fecha audiencia','Hora','Sala Zoom']];
+  expedientes.forEach(e=>{
+    const a=audiencias.find(x=>x.expId===e.id);
+    rows.push([e.nro,e.juzgado,e.asignado,e.fecha,e.estado,e.obs||'',a?a.fechaAud:'',a?a.hora||'':'',a?a.sala||'':'']);
+  });
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='expedientes_proteccion.csv';
+  a.click();
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// Auto-refresh cada 60 segundos
+setInterval(loadData, 60000);
+
+// Inicio
+loadData();
+</script>
+</body>
+</html>
